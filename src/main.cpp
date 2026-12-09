@@ -19,7 +19,7 @@ uint8_t read8(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr) {
     return ram[addr - BASE_ADDRESS];
 }
 
-uint32_t read32(const std::unique_ptr<uint8_t[]> ram, uint64_t addr) {
+uint32_t read32(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr) {
     size_t i = addr - BASE_ADDRESS;
     return static_cast<uint32_t>(ram[i])
         | static_cast<uint32_t>(ram[i + 1] << 8)
