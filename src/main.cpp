@@ -15,6 +15,18 @@ struct CPU {
     uint64_t pc = BASE_ADDRESS;
 };
 
+uint8_t read8(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr) {
+    return ram[addr - BASE_ADDRESS];
+}
+
+uint32_t read32(const std::unique_ptr<uint8_t[]> ram, uint64_t addr) {
+    size_t i = addr - BASE_ADDRESS;
+    return static_cast<uint32_t>(ram[i])
+        | static_cast<uint32_t>(ram[i + 1] << 8)
+        | static_cast<uint32_t>(ram[i + 2] << 16)
+        | static_cast<uint32_t>(ram[i + 3] << 24);
+}
+
 int main(int argc, char** argv) {
     auto args = std::span(argv, argc);
     if (args.size() < 2) {
