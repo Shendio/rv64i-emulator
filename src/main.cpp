@@ -156,7 +156,11 @@ int main(int argc, char** argv) {
                         cpu.reg[rd] = cpu.reg[rs1] & cpu.reg[rs2];
                         break;
                 }
-            break;
+                break;
+            case 0x0F:
+                break;
+            case 0x73:
+                break;
         }
         cpu.reg[0] = 0;
         cpu.pc = next_pc;
