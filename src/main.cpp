@@ -51,5 +51,35 @@ int main(int argc, char** argv) {
         ram[i] = static_cast<uint8_t>(rom_file.get());
     }
 
+    // setup x2 register (stack pointer)
+    cpu.reg[2] = BASE_ADDRESS + RAM_SIZE;
+
+    while(true) {
+        uint32_t inst = read32(ram, cpu.pc);
+        uint64_t next_pc = cpu.pc + 4;
+
+        uint32_t opcode = inst & 0x7F;
+        uint32_t rd = (inst >> 7) & 0x1F;
+        uint32_t funct3 = (inst >> 12) & 0x07;
+        uint32_t rs1 = (inst >> 15) & 0x1F;
+        uint32_t rs2 = (inst >> 20) & 0x1F;
+        uint32_t funct7 = (inst >> 25) & 0x7F;
+
+
+        int64_t imm_i = static_cast<int64_t>(static_cast<uint64_t>(inst >> 20) << 52) >> 52;
+
+        uint32_t raw_s = (inst >> 25) << 5 | ((inst >> 7) & 0x1F);
+        int64_t imm_s = static_cast<int64_t>(static_cast<uint64_t>(raw_s) << 52) >> 52;
+
+        uint32_t raw_b = (inst >> 31) << 12 | ((inst >> 7) & 0x1) << 11 | ((inst >> 25) & 0x3F) << 5 | ((inst >> 8) & 0x0F) << 1;
+        int64_t imm_b = static_cast<int64_t>(static_cast<uint64_t>(raw_b) << 51) >> 51;
+
+        uint32_t raw_u = (inst >> 12) << 12;
+        int64_t imm_u = static_cast<int64_t>(static_cast<uint64_t>(raw_u) << 32) >> 32;
+
+        uint32_t raw_j = (inst >> 31) << 20 | ((inst >> 12) & 0xFF) << 12 | ((inst >> 20) & 0x1) << 11 | ((inst >> 21) & 0x3FF) << 1;
+        int64_t imm_j = static_cast<int64_t>(static_cast<uint64_t>(raw_j) << 43) >> 43;
+    }
+
     return 0;
 }
