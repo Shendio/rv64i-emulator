@@ -79,6 +79,51 @@ int main(int argc, char** argv) {
 
         uint32_t raw_j = (inst >> 31) << 20 | ((inst >> 12) & 0xFF) << 12 | ((inst >> 20) & 0x1) << 11 | ((inst >> 21) & 0x3FF) << 1;
         int64_t imm_j = static_cast<int64_t>(static_cast<uint64_t>(raw_j) << 43) >> 43;
+
+        switch (opcode) {
+            case 0x37:
+                cpu.reg[rd] = imm_u;
+                break;
+            case 0x17:
+                cpu.reg[rd] = cpu.pc + imm_u;
+                break;
+            case 0x13:
+                switch (funct3) {
+                    case 0x0:
+                        cpu.reg[rd] = cpu.reg[rs1] + imm_i;
+                        break;
+                    case 0x1:
+                        if (inst >> 26 == 0x00) {
+                            cpu.reg[rd] = cpu.reg[rs1] << (imm_i & 0x3F);
+                        }
+                        break;
+                    case 0x2:
+                        cpu.reg[rd] = static_cast<int64_t>(cpu.reg[rs1]) < imm_i ? 1 : 0;
+                        break;
+                    case 0x3:
+                        cpu.reg[rd] = cpu.reg[rs1] < static_cast<uint64_t>(imm_i) ? 1 : 0;
+                        break;
+                    case 0x4:
+                        cpu.reg[rd] = cpu.reg[rs1] ^ imm_i;
+                        break;
+                    case 0x5:
+                        if (inst >> 26 == 0x00) {
+                            cpu.reg[rd] = cpu.reg[rs1] >> (imm_i & 0x3F);
+                        } else if (inst >> 26 == 0x10) {
+                            cpu.reg[rd] = static_cast<int64_t>(cpu.reg[rs1]) >> (imm_i & 0x3F);
+                        }
+                        break;
+                    case 0x6:
+                        cpu.reg[rd] = cpu.reg[rs1] | imm_i;
+                        break;
+                    case 0x7:
+                        cpu.reg[rd] = cpu.reg[rs1] & imm_i;
+                        break;
+                }
+                break;
+        }
+        cpu.reg[0] = 0;
+        cpu.pc = next_pc;
     }
 
     return 0;
