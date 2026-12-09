@@ -121,6 +121,42 @@ int main(int argc, char** argv) {
                         break;
                 }
                 break;
+            case 0x33:
+                switch (funct3) {
+                    case 0x0:
+                        if (funct7 == 0x0) {
+                            cpu.reg[rd] = cpu.reg[rs1] + cpu.reg[rs2];
+                        } else if (funct7 == 0x20) {
+                            cpu.reg[rd] = cpu.reg[rs1] - cpu.reg[rs2];
+                        }
+                        break;
+                    case 0x1:
+                        cpu.reg[rd] = cpu.reg[rs1] << (cpu.reg[rs2] & 0x3F);
+                        break;
+                    case 0x2:
+                        cpu.reg[rd] = static_cast<int64_t>(cpu.reg[rs1]) < static_cast<int64_t>(cpu.reg[rs2]) ? 1 : 0;
+                        break;
+                    case 0x3:
+                        cpu.reg[rd] = cpu.reg[rs1] < cpu.reg[rs2] ? 1 : 0;
+                        break;
+                    case 0x4:
+                        cpu.reg[rd] = cpu.reg[rs1] ^ cpu.reg[rs2];
+                        break;
+                    case 0x5:
+                        if (funct7 == 0x0) {
+                            cpu.reg[rd] = cpu.reg[rs1] >> (cpu.reg[rs2] & 0x3F);
+                        } else if (funct7== 0x20) {
+                            cpu.reg[rd] = static_cast<int64_t>(cpu.reg[rs1]) >> (cpu.reg[rs2] & 0x3F);
+                        }
+                        break;
+                    case 0x6:
+                        cpu.reg[rd] = cpu.reg[rs1] | cpu.reg[rs2];
+                        break;
+                    case 0x7:
+                        cpu.reg[rd] = cpu.reg[rs1] & cpu.reg[rs2];
+                        break;
+                }
+            break;
         }
         cpu.reg[0] = 0;
         cpu.pc = next_pc;
