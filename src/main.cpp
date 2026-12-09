@@ -160,7 +160,7 @@ int main(int argc, char** argv) {
             case 0x0F:
                 break;
             case 0x73:
-                break;
+                return;
         }
         cpu.reg[0] = 0;
         cpu.pc = next_pc;
