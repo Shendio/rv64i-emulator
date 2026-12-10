@@ -32,6 +32,31 @@ uint32_t read32(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr) {
         | static_cast<uint32_t>(ram[i + 3]) << 24;
 }
 
+void write8(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr, uint8_t val) {
+    size_t i = addr - BASE_ADDRESS;
+    ram[i] = val;
+}
+
+void write16(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr, uint16_t val) {
+    size_t i = addr - BASE_ADDRESS;
+    ram[i] = static_cast<uint8_t>(val);
+    ram[i + 1] = static_cast<uint8_t>(val >> 8);
+}
+
+void write32(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr, uint32_t val) {
+    size_t i = addr - BASE_ADDRESS;
+    ram[i] = static_cast<uint8_t>(val);
+    ram[i + 1] = static_cast<uint8_t>(val >> 8);
+    ram[i + 2] = static_cast<uint8_t>(val >> 16);
+    ram[i + 3] = static_cast<uint8_t>(val >> 24);
+}
+
+void write64(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr, uint64_t val) {
+    size_t i = addr - BASE_ADDRESS;
+    write32(ram, i, static_cast<uint32_t>(val));
+    write32(ram, i + 4, static_cast<uint32_t>(val >> 32));
+}
+
 int main(int argc, char** argv) {
     auto args = std::span(argv, argc);
     if (args.size() < 2) {
@@ -86,6 +111,7 @@ int main(int argc, char** argv) {
         int64_t imm_j = static_cast<int64_t>(static_cast<uint64_t>(raw_j) << 43) >> 43;
 
         uint64_t load_addr = cpu.reg[rs1] + imm_i;
+        uint64_t store_addr = cpu.reg[rs1] + imm_s;
 
         switch (opcode) {
             case 0x37:
@@ -187,6 +213,18 @@ int main(int argc, char** argv) {
                         break;
                 }
                 break;
+            case 0x23:
+                switch (funct3) {
+                    case 0x0:
+                        write8(ram, store_addr, cpu.reg[rs2]);
+                        break;
+                    case 0x1:
+                        write16(ram, store_addr, cpu.reg[rs2]);
+                        break;
+                    case 0x2:
+                        write32(ram, store_addr, cpu.reg[rs2]);
+                        break;
+                }
         }
         cpu.reg[0] = 0;
         cpu.pc = next_pc;
