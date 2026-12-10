@@ -33,6 +33,10 @@ uint32_t read32(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr) {
 }
 
 void write8(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr, uint8_t val) {
+    if (addr == 0x10000000) {
+        std::print("{}", static_cast<char>(val));
+        return;
+    }
     size_t i = addr - BASE_ADDRESS;
     ram[i] = val;
 }
