@@ -111,7 +111,7 @@ int main(int argc, char** argv) {
 
         uint64_t load_addr = cpu.reg[rs1] + imm_i;
         uint64_t store_addr = cpu.reg[rs1] + imm_s;
-        uint64_t jump_target = ((cpu.reg[rs1] + imm_i) & ~1) + 4;
+        uint64_t jump_target = (cpu.reg[rs1] + imm_i) & ~1;
 
         switch (opcode) {
             case 0x37:
@@ -228,7 +228,7 @@ int main(int argc, char** argv) {
                 break;
             case 0x6F:
                 cpu.reg[rd] = next_pc;
-                cpu.pc += imm_j;
+                next_pc = cpu.pc + imm_j;
                 break;
             case 0x67:
                 cpu.reg[rd] = next_pc;
@@ -237,22 +237,22 @@ int main(int argc, char** argv) {
             case 0x63:
                 switch (funct3) {
                     case 0x0:
-                        if (cpu.reg[rs1] == cpu.reg[rs2]) cpu.pc += imm_b;
+                        if (cpu.reg[rs1] == cpu.reg[rs2]) next_pc = cpu.pc + imm_b;
                         break;
                     case 0x1:
-                        if (cpu.reg[rs1] != cpu.reg[rs2]) cpu.pc += imm_b;
+                        if (cpu.reg[rs1] != cpu.reg[rs2]) next_pc = cpu.pc + imm_b;
                         break;
                     case 0x4:
-                        if (static_cast<int64_t>(cpu.reg[rs1]) < static_cast<int64_t>(cpu.reg[rs2])) cpu.pc += imm_b;
+                        if (static_cast<int64_t>(cpu.reg[rs1]) < static_cast<int64_t>(cpu.reg[rs2])) next_pc = cpu.pc + imm_b;
                         break;
                     case 0x5:
-                        if (static_cast<int64_t>(cpu.reg[rs1]) >= static_cast<int64_t>(cpu.reg[rs2])) cpu.pc += imm_b;
+                        if (static_cast<int64_t>(cpu.reg[rs1]) >= static_cast<int64_t>(cpu.reg[rs2])) next_pc = cpu.pc + imm_b;
                         break;
                     case 0x6:
-                        if (cpu.reg[rs1] < cpu.reg[rs2]) cpu.pc += imm_b;
+                        if (cpu.reg[rs1] < cpu.reg[rs2]) next_pc = cpu.pc + imm_b;
                         break;
                     case 0x7:
-                        if (cpu.reg[rs1] >= cpu.reg[rs2]) cpu.pc += imm_b;
+                        if (cpu.reg[rs1] >= cpu.reg[rs2]) next_pc = cpu.pc + imm_b;
                         break;
                 }
                 break;
