@@ -52,9 +52,8 @@ void write32(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr, uint32_t val)
 }
 
 void write64(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr, uint64_t val) {
-    size_t i = addr - BASE_ADDRESS;
-    write32(ram, i, static_cast<uint32_t>(val));
-    write32(ram, i + 4, static_cast<uint32_t>(val >> 32));
+    write32(ram, addr, static_cast<uint32_t>(val));
+    write32(ram, addr + 4, static_cast<uint32_t>(val >> 32));
 }
 
 int main(int argc, char** argv) {
