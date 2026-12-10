@@ -216,6 +216,7 @@ int main(int argc, char** argv) {
                         break;
                     case 0x3:
                         cpu.reg[rd] = read64(ram, load_addr);
+                        break;
                     case 0x4:
                         cpu.reg[rd] = read8(ram, load_addr);
                         break;
