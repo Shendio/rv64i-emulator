@@ -225,6 +225,16 @@ int main(int argc, char** argv) {
                         write32(ram, store_addr, cpu.reg[rs2]);
                         break;
                 }
+                break;
+            case 0x6F:
+                cpu.reg[rd] = next_pc;
+                cpu.pc += imm_j;
+                break;
+            case 0x67:
+                uint64_t target = ((cpu.reg[rs1] + imm_i) & ~1) + 4;
+                cpu.reg[rd] = next_pc;
+                next_pc = target;
+                break;
         }
         cpu.reg[0] = 0;
         cpu.pc = next_pc;
