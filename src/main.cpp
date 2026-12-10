@@ -19,12 +19,17 @@ uint8_t read8(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr) {
     return ram[addr - BASE_ADDRESS];
 }
 
+uint16_t read16(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr) {
+    size_t i = addr - BASE_ADDRESS;
+    return static_cast<uint16_t>(ram[i]) | static_cast<uint16_t>(ram[i + 1]) << 8;
+}
+
 uint32_t read32(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr) {
     size_t i = addr - BASE_ADDRESS;
     return static_cast<uint32_t>(ram[i])
-        | static_cast<uint32_t>(ram[i + 1] << 8)
-        | static_cast<uint32_t>(ram[i + 2] << 16)
-        | static_cast<uint32_t>(ram[i + 3] << 24);
+        | static_cast<uint32_t>(ram[i + 1]) << 8
+        | static_cast<uint32_t>(ram[i + 2]) << 16
+        | static_cast<uint32_t>(ram[i + 3]) << 24;
 }
 
 int main(int argc, char** argv) {
@@ -79,6 +84,8 @@ int main(int argc, char** argv) {
 
         uint32_t raw_j = (inst >> 31) << 20 | ((inst >> 12) & 0xFF) << 12 | ((inst >> 20) & 0x1) << 11 | ((inst >> 21) & 0x3FF) << 1;
         int64_t imm_j = static_cast<int64_t>(static_cast<uint64_t>(raw_j) << 43) >> 43;
+
+        uint64_t load_addr = cpu.reg[rs1] + imm_i;
 
         switch (opcode) {
             case 0x37:
@@ -161,6 +168,25 @@ int main(int argc, char** argv) {
                 break;
             case 0x73:
                 return 1;
+            case 0x03:
+                switch (funct3) {
+                    case 0x0:
+                        cpu.reg[rd] = static_cast<int64_t>(static_cast<int8_t>(read8(ram, load_addr)));
+                        break;
+                    case 0x1:
+                        cpu.reg[rd] = static_cast<int64_t>(static_cast<int16_t>(read16(ram, load_addr)));
+                        break;
+                    case 0x2:
+                        cpu.reg[rd] = static_cast<int64_t>(static_cast<int32_t>(read32(ram, load_addr)));
+                        break;
+                    case 0x4:
+                        cpu.reg[rd] = read8(ram, load_addr);
+                        break;
+                    case 0x5:
+                        cpu.reg[rd] = read16(ram, load_addr);
+                        break;
+                }
+                break;
         }
         cpu.reg[0] = 0;
         cpu.pc = next_pc;
