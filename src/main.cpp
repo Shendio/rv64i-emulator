@@ -32,6 +32,10 @@ uint32_t read32(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr) {
         | static_cast<uint32_t>(ram[i + 3]) << 24;
 }
 
+uint64_t read64(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr) {
+    return static_cast<uint64_t>(read32(ram, addr)) | static_cast<uint64_t>(read32(ram, addr + 4)) << 32;
+}
+
 void write8(const std::unique_ptr<uint8_t[]>& ram, uint64_t addr, uint8_t val) {
     if (addr == 0x10000000) {
         std::print("{}", static_cast<char>(val));
@@ -197,7 +201,8 @@ int main(int argc, char** argv) {
             case 0x0F:
                 break;
             case 0x73:
-                return 1;
+                //return exit code from rv64i program
+                return cpu.reg[11];
             case 0x03:
                 switch (funct3) {
                     case 0x0:
@@ -209,11 +214,16 @@ int main(int argc, char** argv) {
                     case 0x2:
                         cpu.reg[rd] = static_cast<int64_t>(static_cast<int32_t>(read32(ram, load_addr)));
                         break;
+                    case 0x3:
+                        cpu.reg[rd] = read64(ram, load_addr);
                     case 0x4:
                         cpu.reg[rd] = read8(ram, load_addr);
                         break;
                     case 0x5:
                         cpu.reg[rd] = read16(ram, load_addr);
+                        break;
+                    case 0x6:
+                        cpu.reg[rd] = read32(ram, load_addr);
                         break;
                 }
                 break;
@@ -227,6 +237,9 @@ int main(int argc, char** argv) {
                         break;
                     case 0x2:
                         write32(ram, store_addr, cpu.reg[rs2]);
+                        break;
+                    case 0x3:
+                        write64(ram, store_addr, cpu.reg[rs2]);
                         break;
                 }
                 break;
@@ -257,6 +270,44 @@ int main(int argc, char** argv) {
                         break;
                     case 0x7:
                         if (cpu.reg[rs1] >= cpu.reg[rs2]) next_pc = cpu.pc + imm_b;
+                        break;
+                }
+                break;
+            case 0x1B:
+                switch (funct3) {
+                    case 0x0:
+                        cpu.reg[rd] = static_cast<int64_t>(static_cast<int32_t>(cpu.reg[rs1] + imm_i));
+                        break;
+                    case 0x1:
+                        cpu.reg[rd] = static_cast<int64_t>(static_cast<int32_t>(static_cast<uint32_t>(cpu.reg[rs1]) << (imm_i & 0x1F)));
+                        break;
+                    case 0x5:
+                        if (funct7 == 0x0) {
+                            cpu.reg[rd] = static_cast<int64_t>(static_cast<int32_t>(static_cast<uint32_t>(cpu.reg[rs1]) >> (imm_i & 0x1F)));
+                        } else if (funct7 == 0x20) {
+                            cpu.reg[rd] = static_cast<int64_t>(static_cast<int32_t>(cpu.reg[rs1]) >> (imm_i & 0x1F));
+                        }
+                        break;
+                }
+                break;
+            case 0x3B:
+                switch (funct3) {
+                    case 0x0:
+                        if (funct7 == 0x0) {
+                            cpu.reg[rd] = static_cast<int64_t>(static_cast<int32_t>(cpu.reg[rs1] + cpu.reg[rs2]));
+                        } else if (funct7 == 0x20) {
+                            cpu.reg[rd] = static_cast<int64_t>(static_cast<int32_t>(cpu.reg[rs1] - cpu.reg[rs2]));
+                        }
+                        break;
+                    case 0x1:
+                        cpu.reg[rd] = static_cast<int64_t>(static_cast<int32_t>(static_cast<uint32_t>(cpu.reg[rs1]) << (cpu.reg[rs2] & 0x1F)));
+                        break;
+                    case 0x5:
+                        if (funct7 == 0x0) {
+                            cpu.reg[rd] = static_cast<int64_t>(static_cast<int32_t>(static_cast<uint32_t>(cpu.reg[rs1]) >> (cpu.reg[rs2] & 0x1F)));
+                        } else if (funct7 == 0x20) {
+                            cpu.reg[rd] = static_cast<int64_t>(static_cast<int32_t>(cpu.reg[rs1]) << (cpu.reg[rs2] & 0x1F));
+                        }
                         break;
                 }
                 break;
